@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<!-- Se permite hacer zoom con los dedos: ayuda a quien ve poco -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#556b2f">
+<meta name="description" content="Encuentre el nicho de su ser querido en la Parroquia San Juan Capistrano.">
+<title>Nichos SJC · Ubicación de nichos</title>
+<link rel="icon" href="logo.png">
+<style>
+  /* =========================================================
+     NICHOS SJC MÓVIL
+     Versión para celular: la persona escanea un código QR en la
+     parroquia y busca desde su propio teléfono.
+     Letra grande, una sola columna, pocos botones.
+     ========================================================= */
+  :root {
+    --fondo: #f3f5ec;  --sup: #ffffff;  --tinta: #23291c;  --suave: #5d6650;  --linea: #dce3cb;
+    --olivo: #556b2f;  --olivo-osc: #3f5221;  --olivo-cl: #eef2e1;  --rojo: #a93226;
+    --radio: 16px;  --sombra: 0 2px 10px rgba(40, 50, 20, .08);
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: var(--sans); font-size: 18px; line-height: 1.4; color: var(--tinta); background: var(--fondo);
+    -webkit-text-size-adjust: 100%; min-height: 100vh; display: flex; flex-direction: column;
+  }
+  button { font-family: inherit; color: inherit; border: none; background: none; cursor: pointer; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+  /* ---------- Cabecera fija ---------- */
+  .cabecera {
+    position: sticky; top: 0; z-index: 5; background: var(--sup); border-bottom: 1px solid var(--linea);
+    padding: 8px 14px; padding-top: max(8px, env(safe-area-inset-top));
+  }
+  .cabecera .dentro { max-width: 640px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+  .marca { flex: 1; display: flex; align-items: center; gap: 10px; text-align: left; min-width: 0; }
+  .marca img { height: 42px; flex: none; }
+  .marca .t1 { display: block; font-family: var(--serif); font-size: 18px; color: var(--olivo-osc); line-height: 1.1; }
+  .marca .t2 { display: block; font-size: 13px; color: var(--suave); line-height: 1.2; }
+  .btn-musica {
+    flex: none; font-size: 15px; font-weight: 600; color: var(--olivo-osc); background: var(--olivo-cl);
+    border: 1.5px solid #cfd8b0; border-radius: 999px; padding: 8px 14px; min-height: 42px; white-space: nowrap;
+  }
+  .btn-musica.sonando { background: var(--olivo); color: #fff; border-color: var(--olivo); }
+
+  main { flex: 1; width: 100%; max-width: 640px; margin: 0 auto; padding: 18px 16px 8px; }
+  .vista { display: none; }
+  .vista.activa { display: block; animation: aparecer .2s ease; }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(6px); } }
+
+  /* ---------- Buscar ---------- */
+  .intro h1 { font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1.15; color: var(--olivo-osc); }
+  .intro p { color: var(--suave); margin: 6px 0 16px; font-size: 17px; }
+  #vBuscar.con-texto .intro { display: none; }
+  .campo-caja { position: relative; }
+  #campo {
+    width: 100%; font-size: 22px; font-family: var(--serif); padding: 14px 56px 14px 16px;
+    border-radius: 14px; border: 2px solid var(--olivo); background: #fff; color: var(--tinta);
+    -webkit-appearance: none; appearance: none;
+  }
+  #campo::-webkit-search-cancel-button { display: none; }
+  #campo::placeholder { color: #9aa38a; }
+  #campo:focus { outline: none; box-shadow: 0 0 0 4px rgba(85, 107, 47, .2); }
+  .limpiar {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px;
+    border-radius: 50%; background: var(--olivo-cl); font-size: 20px; color: var(--suave);
+  }
+  #estado { font-size: 16px; color: var(--suave); margin: 10px 2px; min-height: 22px; }
+  #estado b { color: var(--olivo-osc); }
+
+  .tarjeta {
+    width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: #fff;
+    border: 1.5px solid var(--linea); border-radius: var(--radio); padding: 14px 14px 14px 16px;
+    margin-bottom: 10px; box-shadow: var(--sombra);
+  }
+  .tarjeta:active { border-color: var(--olivo); background: #f7f9f0; }
+  .tarjeta .info { flex: 1; min-width: 0; }
+  .tarjeta .nom { font-family: var(--serif); font-size: 21px; line-height: 1.2; }
+  .tarjeta .fec { font-size: 15px; color: var(--suave); margin-top: 2px; }
+  .tarjeta .ubi { font-size: 15px; font-weight: 600; color: var(--olivo-osc); margin-top: 4px; }
+  .tarjeta .ir { font-size: 30px; color: var(--olivo); line-height: 1; }
+
+  .caja-suave { background: #fff; border: 1.5px solid var(--linea); border-radius: var(--radio); padding: 16px 18px; box-shadow: var(--sombra); }
+  .consejos h3 { font-size: 16px; color: var(--olivo-osc); margin-bottom: 8px; }
+  .consejos li { margin: 0 0 8px 20px; font-size: 16px; color: var(--suave); }
+  .consejos li b { color: var(--tinta); }
+  .vacio { text-align: center; }
+  .vacio h3 { font-family: var(--serif); font-weight: 400; font-size: 22px; margin-bottom: 10px; }
+  .vacio ul { list-style: none; font-size: 16px; color: var(--suave); line-height: 1.6; margin-bottom: 14px; }
+  .cargando { text-align: center; color: var(--suave); padding: 30px 10px; }
+  .cargando .punto { display: inline-block; width: 10px; height: 10px; margin: 0 3px 14px; border-radius: 50%; background: var(--olivo); animation: latir 1s infinite ease-in-out; }
+  .cargando .punto:nth-child(2) { animation-delay: .15s; }
+  .cargando .punto:nth-child(3) { animation-delay: .3s; }
+  @keyframes latir { 50% { opacity: .25; transform: scale(.7); } }
+
+  /* ---------- Ubicación ---------- */
+  .volver { font-size: 17px; font-weight: 600; color: var(--olivo-osc); padding: 6px 0 14px; display: inline-flex; align-items: center; gap: 6px; }
+  .etiqueta { font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--suave); }
+  #dNombre { font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1.15; margin: 4px 0; overflow-wrap: anywhere; }
+  #dFecha { font-size: 17px; color: var(--suave); margin-bottom: 16px; }
+  .ubicacion { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .dato { background: var(--olivo-cl); border: 1.5px solid #cfd8b0; border-radius: var(--radio); padding: 10px; text-align: center; }
+  .dato.seccion { grid-column: 1 / -1; }
+  .dato small { display: block; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #6b7a4a; }
+  .dato b { display: block; font-size: 36px; line-height: 1.1; color: var(--olivo-osc); margin-top: 2px; overflow-wrap: anywhere; }
+  .dato.seccion b { font-size: 30px; }
+  .dato .extra { font-size: 14px; color: #6b7a4a; }
+  .indicacion { font-size: 18px; line-height: 1.5; background: #fff; border-left: 5px solid var(--olivo); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; box-shadow: var(--sombra); }
+  .mapa svg { width: 100%; height: auto; display: block; border-radius: var(--radio); border: 1.5px solid var(--linea); background: #fbfcf8; box-shadow: var(--sombra); }
+  .mapa .leyenda { margin: 10px 0 18px; text-align: center; font-size: 18px; font-weight: 600; color: var(--olivo-osc); }
+  .leyenda .rojo { color: var(--rojo); }
+  .sec polygon { fill: #eef2e1; stroke: #7a8b45; stroke-width: 2; }
+  .sec .num { fill: #556b2f; font-size: 34px; font-weight: 700; }
+  .sec .nom { fill: #4f5d33; font-size: 16px; font-weight: 700; }
+  .sec.activa polygon { fill: #f9d9d3; stroke: #c0392b; stroke-width: 5; animation: brillo 1.4s ease-in-out infinite; }
+  .sec.activa .num, .sec.activa .nom { fill: #a93226; }
+  @keyframes brillo { 50% { fill: #f0aa9e; } }
+
+  .boton-pri {
+    display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px;
+    font-size: 19px; font-weight: 600; color: #fff; background: var(--olivo); border-radius: 14px;
+    padding: 15px 20px; min-height: 56px; margin-bottom: 10px;
+  }
+  .boton-pri:active { background: var(--olivo-osc); }
+  .boton-pri.claro { background: var(--olivo-cl); color: var(--olivo-osc); border: 1.5px solid #cfd8b0; }
+  .vacio .boton-pri, .error .boton-pri { width: auto; display: inline-flex; }
+  #avisoCompartir { text-align: center; font-size: 16px; font-weight: 600; color: var(--olivo-osc); min-height: 22px; margin-bottom: 6px; }
+
+  .pie { text-align: center; font-size: 14px; color: var(--suave); padding: 18px 20px; padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+</style>
+</head>
+<body>
+
+<header class="cabecera">
+  <div class="dentro">
+    <button class="marca" id="btnMarca" aria-label="Volver a buscar">
+      <img src="logo.png" alt="" draggable="false">
+      <span><span class="t1">Ubicación de nichos</span><span class="t2">Parroquia San Juan Capistrano</span></span>
+    </button>
+    <button class="btn-musica" id="btnMusica" aria-label="Escuchar música de fondo">🎵 Música</button>
+  </div>
+</header>
+
+<main>
+  <!-- ======================= BUSCAR ======================= -->
+  <section class="vista activa" id="vBuscar" aria-label="Buscar">
+    <div class="intro">
+      <h1>Encuentre a su ser querido</h1>
+      <p>Escriba su apellido o su nombre para ver dónde descansa.</p>
+    </div>
+    <form class="campo-caja" id="formBuscar" role="search" autocomplete="off">
+      <input id="campo" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off"
+             autocapitalize="words" spellcheck="false" placeholder="Por ejemplo: Ramírez" aria-label="Nombre o apellido">
+      <button type="button" class="limpiar" id="btnLimpiar" aria-label="Borrar lo escrito" hidden>✕</button>
+    </form>
+    <div id="estado" role="status" aria-live="polite"></div>
+    <div id="resultados"></div>
+  </section>
+
+  <!-- ======================= UBICACIÓN ======================= -->
+  <section class="vista" id="vDetalle" aria-label="Ubicación">
+    <button class="volver" id="btnVolver"><span aria-hidden="true">‹</span> Buscar a otra persona</button>
+    <div class="etiqueta">En memoria de</div>
+    <h2 id="dNombre"></h2>
+    <div id="dFecha"></div>
+    <div class="ubicacion" id="dDatos"></div>
+    <div class="indicacion" id="dIndicacion"></div>
+    <div class="mapa" id="dMapa">
+      <svg id="svgMapa" viewBox="0 0 610 580" role="img" aria-label="Mapa del área de nichos">
+        <defs>
+          <pattern id="escH" width="8" height="8" patternUnits="userSpaceOnUse">
+            <rect width="8" height="8" fill="#ffffff"/><line x1="0" y1="0" x2="8" y2="0" stroke="#c5ceac" stroke-width="2"/>
+          </pattern>
+          <pattern id="escV" width="8" height="8" patternUnits="userSpaceOnUse">
+            <rect width="8" height="8" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="8" stroke="#c5ceac" stroke-width="2"/>
+          </pattern>
+        </defs>
+        <!-- Edificio -->
+        <polygon points="190,22 600,22 600,558 190,558 20,390 20,190" fill="#f7f8f2" stroke="#3d4d1f" stroke-width="6" stroke-linejoin="round"/>
+        <!-- Capilla -->
+        <rect x="473" y="25" width="124" height="530" fill="#eef0e6"/>
+        <path d="M477,158 A205,205 0 0 1 477,422" fill="none" stroke="#e2cfa4" stroke-width="16" stroke-dasharray="22 4"/>
+        <path d="M508,133 A245,245 0 0 1 508,447" fill="none" stroke="#e2cfa4" stroke-width="16" stroke-dasharray="22 4"/>
+        <text x="572" y="290" transform="rotate(90 572 290)" text-anchor="middle" fill="#6b7a4a" font-size="15" font-weight="600" letter-spacing="3">CAPILLA</text>
+        <!-- Rotonda -->
+        <circle cx="320" cy="290" r="130" fill="#e9ece1" stroke="#b8c19a" stroke-width="3"/>
+        <circle cx="320" cy="290" r="88" fill="#ecdcb8"/>
+        <circle cx="320" cy="290" r="66" fill="#b4c88a"/>
+        <g fill="#6f8f3a" opacity=".9">
+          <circle cx="300" cy="265" r="16"/><circle cx="340" cy="262" r="16"/><circle cx="354" cy="296" r="16"/>
+          <circle cx="330" cy="324" r="16"/><circle cx="296" cy="318" r="16"/><circle cx="284" cy="290" r="14"/>
+        </g>
+        <circle cx="320" cy="290" r="11" fill="#f3efe2"/>
+        <rect x="432" y="255" width="18" height="70" rx="3" fill="#f3e6c8" stroke="#c9b27a"/>
+        <text x="320" y="400" text-anchor="middle" fill="#6b7a4a" font-size="12" font-weight="600" letter-spacing="2">ROTONDA</text>
+        <!-- Escaleras -->
+        <rect x="296" y="55" width="44" height="95" fill="url(#escH)" stroke="#c5ceac"/>
+        <rect x="296" y="430" width="44" height="95" fill="url(#escH)" stroke="#c5ceac"/>
+        <rect x="48" y="268" width="132" height="44" fill="url(#escV)" stroke="#c5ceac"/>
+        <!-- Secciones (se dibujan desde JavaScript) -->
+        <g id="gSecciones"></g>
+      </svg>
+      <div class="leyenda" id="dLeyenda"></div>
+    </div>
+    <button class="boton-pri" id="btnCompartir">📤 Compartir esta ubicación</button>
+    <div id="avisoCompartir" role="status" aria-live="polite"></div>
+    <button class="boton-pri claro" id="btnOtra">🔍 Buscar a otra persona</button>
+  </section>
+</main>
+
+<footer class="pie">¿Necesita ayuda? Con gusto le atendemos en la oficina parroquial.</footer>
+
+<!-- Música de fondo: archivo "musica.mp3" en esta misma carpeta.
+     preload="none": no se descarga nada hasta que la persona toca "Música" (cuida sus datos). -->
+<audio id="musica" src="musica.mp3" loop preload="none"></audio>
+
+<script>
+  // =========================================================
+  //  UTILIDADES
+  // =========================================================
+  const $ = id => document.getElementById(id);
+
+  // Quita acentos y mayúsculas: "Hernández" -> "hernandez"
+  function normalizar(texto) {
+    return String(texto ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  }
+
+  function escapar(s) {
+    const d = document.createElement("div");
+    d.textContent = s ?? "";
+    return d.innerHTML;
+  }
+
+  // "ROBERTO RAMIREZ DE LA O" -> "Roberto Ramirez de la O"
+  const PALABRAS_MINUSCULA = new Set(["de", "del", "la", "las", "los", "y", "e"]);
+  function nombreBonito(nombre) {
+    let i = 0;
+    return String(nombre || "").toLowerCase().replace(/\S+/g, w =>
+      (i++ > 0 && PALABRAS_MINUSCULA.has(w)) ? w : w.charAt(0).toUpperCase() + w.slice(1));
+  }
+
+  // Acepta 2019-03-14, 14/03/2019 y 15-jun-10
+  function formatearFecha(f) {
+    if (!f) return "";
+    const m = String(f).trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+    if (m) f = `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+    const meses = { ene: 1, feb: 2, mar: 3, abr: 4, may: 5, jun: 6, jul: 7, ago: 8, sep: 9, set: 9, oct: 10, nov: 11, dic: 12 };
+    const t = normalizar(f).match(/^(\d{1,2})[\s\-\/.]+([a-z]{3})[a-z]*\.?[\s\-\/.]+(\d{2}|\d{4})$/);
+    if (t && meses[t[2]]) {
+      let anio = Number(t[3]);
+      if (t[3].length === 2) anio += (anio <= new Date().getFullYear() % 100) ? 2000 : 1900;
+      f = `${anio}-${String(meses[t[2]]).padStart(2, "0")}-${t[1].padStart(2, "0")}`;
+    }
+    const d = new Date(f + "T12:00:00");
+    if (isNaN(d)) return String(f);
+    return d.toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" });
+  }
+
+  // =========================================================
+  //  MAPA (datos de "ubicacion mapa nicho.xlsx" de la parroquia)
+  // =========================================================
+  const SECCIONES_MAPA = [
+    { num: "I",   nombre: "Piedad",       puntos: "345,48 455,48 470,70 470,120 430,160 345,160",   texto: [400, 98] },
+    { num: "II",  nombre: "Paz",          puntos: "181,48 291,48 291,160 206,160 166,120 166,70",   texto: [236, 98] },
+    { num: "III", nombre: "Bendición",    puntos: "90,140 170,140 205,178 185,262 45,262 45,190",   texto: [128, 198] },
+    { num: "IV",  nombre: "Misericordia", puntos: "90,440 170,440 205,402 185,318 45,318 45,390",   texto: [128, 378] },
+    { num: "V",   nombre: "Fe",           puntos: "181,532 291,532 291,420 206,420 166,460 166,510", texto: [236, 478] },
+    { num: "VI",  nombre: "Esperanza",    puntos: "345,532 455,532 470,510 470,460 430,420 345,420", texto: [400, 478] }
+  ];
+  const ARABIGO_A_ROMANO = { "1": "I", "2": "II", "3": "III", "4": "IV", "5": "V", "6": "VI" };
+
+  (function dibujarSecciones() {
+    const ns = "http://www.w3.org/2000/svg", g = $("gSecciones");
+    SECCIONES_MAPA.forEach(s => {
+      const grupo = document.createElementNS(ns, "g");
+      grupo.setAttribute("class", "sec");
+      grupo.dataset.num = s.num;
+      const pol = document.createElementNS(ns, "polygon");
+      pol.setAttribute("points", s.puntos);
+      const tNum = document.createElementNS(ns, "text");
+      tNum.setAttribute("class", "num"); tNum.setAttribute("text-anchor", "middle");
+      tNum.setAttribute("x", s.texto[0]); tNum.setAttribute("y", s.texto[1]);
+      tNum.textContent = s.num;
+      const tNom = document.createElementNS(ns, "text");
+      tNom.setAttribute("class", "nom"); tNom.setAttribute("text-anchor", "middle");
+      tNom.setAttribute("x", s.texto[0]); tNom.setAttribute("y", s.texto[1] + 26);
+      tNom.textContent = s.nombre.toUpperCase();
+      grupo.append(pol, tNum, tNom);
+      g.appendChild(grupo);
+    });
+  })();
+
+  // Busca la sección del mapa por nombre (Piedad), romano (I) o número (1)
+  function seccionEnMapa(seccion) {
+    let s = normalizar(seccion).toUpperCase().replace(/^SECCION\s+/, "");
+    if (ARABIGO_A_ROMANO[s]) s = ARABIGO_A_ROMANO[s];
+    return SECCIONES_MAPA.find(x => x.num === s || normalizar(x.nombre).toUpperCase() === s) || null;
+  }
+  function nombreSeccion(seccion) {
+    const sec = seccionEnMapa(seccion);
+    return sec ? sec.nombre : nombreBonito(seccion);
+  }
+
+  // =========================================================
+  //  DATOS
+  //  La lista es el archivo plantilla-captura.csv que está junto a esta página.
+  //  Se guarda una copia en el celular para que la próxima vez abra más rápido.
+  // =========================================================
+  const ARCHIVO_LISTA = "plantilla-captura.csv";
+  const CLAVE_COPIA = "nichosSJC_movil_lista";
+  let difuntos = [];
+  try { difuntos = JSON.parse(localStorage.getItem(CLAVE_COPIA) || "[]"); } catch { difuntos = []; }
+  let estadoLista = difuntos.length ? "lista" : "cargando";   // "cargando" | "lista" | "error"
+  let indice = [];
+
+  // Convierte un texto a "cómo suena", para tolerar errores comunes de escritura:
+  // z/s/c, b/v, ll/y, h muda, qu/k, letras dobles...
+  function fonetica(texto) {
+    return normalizar(texto)
+      .replace(/[^a-z\s]/g, " ")
+      .replace(/ch/g, "#").replace(/h/g, "").replace(/#/g, "ch")
+      .replace(/ll/g, "y").replace(/v/g, "b").replace(/w/g, "u")
+      .replace(/z/g, "s").replace(/c(?=[ei])/g, "s").replace(/qu/g, "k").replace(/c(?!h)/g, "k")
+      .replace(/g(?=[ei])/g, "j")
+      .replace(/([a-z])\1+/g, "$1")
+      .replace(/\s+/g, " ").trim();
+  }
+
+  function prepararIndice() {
+    indice = difuntos.map(p => ({ p, palabras: fonetica(p.nombre).split(" ").filter(Boolean) }));
+  }
+  prepararIndice();
+
+  // Distancia entre dos palabras (cuántas letras hay que cambiar)
+  function distancia(a, b) {
+    const fila = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      let previo = fila[0]; fila[0] = i;
+      for (let j = 1; j <= b.length; j++) {
+        const tmp = fila[j];
+        fila[j] = Math.min(fila[j] + 1, fila[j - 1] + 1, previo + (a[i - 1] === b[j - 1] ? 0 : 1));
+        previo = tmp;
+      }
+    }
+    return fila[b.length];
+  }
+
+  // Qué tan bien coincide un nombre con lo escrito (null = no coincide)
+  function puntuar(palabrasNombre, palabrasBusca) {
+    let total = 0, aproximado = false;
+    for (const q of palabrasBusca) {
+      let mejor = 0;
+      for (const w of palabrasNombre) {
+        if (w === q) mejor = Math.max(mejor, 4);
+        else if (w.startsWith(q)) mejor = Math.max(mejor, 3);
+        else if (q.length >= 3 && w.includes(q)) mejor = Math.max(mejor, 2);
+        else if (q.length >= 4 && (distancia(q, w.slice(0, q.length)) <= 1 || distancia(q, w) <= 1)) mejor = Math.max(mejor, 1);
+      }
+      if (!mejor) return null;
+      if (mejor === 1) aproximado = true;
+      total += mejor;
+    }
+    return { total, aproximado };
+  }
+
+  // Convierte los bytes del archivo en texto: UTF-8, o Excel antiguo (windows-1252) si no lo es
+  function decodificar(bytes) {
+    try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+    catch { return new TextDecoder("windows-1252").decode(bytes); }
+  }
+
+  function leerCSV(texto) {
+    const lineas = texto.replace(/^﻿/, "").split(/\r?\n/).filter(l => l.trim());
+    if (lineas.length < 2) return [];
+    const sep = (lineas[0].match(/;/g) || []).length > (lineas[0].match(/,/g) || []).length ? ";" : ",";
+    const dividir = linea => {
+      const celdas = []; let actual = "", comillas = false;
+      for (const c of linea) {
+        if (c === '"') comillas = !comillas;
+        else if (c === sep && !comillas) { celdas.push(actual); actual = ""; }
+        else actual += c;
+      }
+      celdas.push(actual);
+      return celdas.map(s => s.trim());
+    };
+    const enc = dividir(lineas[0]).map(normalizar);
+    const col = nombre => enc.findIndex(h => h === nombre || h.startsWith(nombre));
+    const iNom = col("nombre"), iSec = col("seccion"), iFil = col("fila"), iCol = col("columna");
+    let iFec = col("fallecimiento"); if (iFec < 0) iFec = col("fecha");
+    if (iNom < 0 || iSec < 0) return [];
+    return lineas.slice(1).map(dividir).filter(c => c[iNom]).map(c => ({
+      nombre: c[iNom], seccion: c[iSec], fila: iFil >= 0 ? c[iFil] : "", columna: iCol >= 0 ? c[iCol] : "",
+      fallecimiento: iFec >= 0 ? c[iFec] : ""
+    }));
+  }
+
+  // Descarga la lista (siempre la más reciente)
+  async function cargarLista() {
+    try {
+      const respuesta = await fetch(ARCHIVO_LISTA, { cache: "no-store" });
+      if (!respuesta.ok) throw new Error("sin lista");
+      const lista = leerCSV(decodificar(await respuesta.arrayBuffer()));
+      if (lista.length === 0) throw new Error("lista vacía");
+      difuntos = lista;
+      try { localStorage.setItem(CLAVE_COPIA, JSON.stringify(lista)); } catch { /* sin espacio: no pasa nada */ }
+      estadoLista = "lista";
+      prepararIndice();
+    } catch {
+      // Sin internet: si hay copia guardada se usa; si no, se avisa
+      estadoLista = difuntos.length ? "lista" : "error";
+    }
+    buscar();
+    abrirDesdeEnlace();
+  }
+
+  // =========================================================
+  //  VISTAS Y BOTÓN "ATRÁS" DEL CELULAR
+  // =========================================================
+  let vistaActual = "vBuscar", scrollBusqueda = 0, personaActual = null;
+
+  function mostrarVista(id) {
+    if (vistaActual === "vBuscar" && id !== "vBuscar") scrollBusqueda = window.scrollY;
+    document.querySelectorAll(".vista").forEach(v => v.classList.toggle("activa", v.id === id));
+    vistaActual = id;
+    window.scrollTo(0, id === "vBuscar" ? scrollBusqueda : 0);
+  }
+
+  function volverABuscar() {
+    // Si la ubicación se abrió desde la búsqueda, "volver" es lo mismo que el botón Atrás
+    if (history.state && history.state.nombre) history.back();
+    else mostrarVista("vBuscar");
+  }
+
+  window.addEventListener("popstate", e => {
+    const nombre = e.state && e.state.nombre;
+    const p = nombre && difuntos.find(d => d.nombre === nombre);
+    if (p) mostrarDetalle(p, false);
+    else mostrarVista("vBuscar");
+  });
+
+  $("btnVolver").onclick = volverABuscar;
+  $("btnOtra").onclick = () => { volverABuscar(); setTimeout(limpiarTodo, 50); };
+  $("btnMarca").onclick = () => { if (vistaActual !== "vBuscar") volverABuscar(); else window.scrollTo(0, 0); };
+
+  // Enlace compartido: ...?q=NOMBRE abre directo la ubicación de esa persona
+  let enlacePendiente = new URLSearchParams(location.search).get("q");
+  function abrirDesdeEnlace() {
+    if (!enlacePendiente || !difuntos.length) return;
+    const q = enlacePendiente;
+    enlacePendiente = null;
+    history.replaceState(null, "", location.pathname);
+    campo.value = nombreBonito(q);
+    buscar();
+    const p = difuntos.find(d => normalizar(d.nombre) === normalizar(q));
+    if (p) mostrarDetalle(p);
+  }
+
+  // =========================================================
+  //  BÚSQUEDA
+  // =========================================================
+  const MAX_RESULTADOS = 60;
+  const campo = $("campo"), resultados = $("resultados"), estado = $("estado");
+
+  function buscar() {
+    const texto = campo.value;
+    $("vBuscar").classList.toggle("con-texto", texto.trim().length > 0);
+    $("btnLimpiar").hidden = texto.length === 0;
+
+    if (estadoLista === "cargando") {
+      estado.textContent = "";
+      resultados.innerHTML = '<div class="cargando"><span class="punto"></span><span class="punto"></span><span class="punto"></span><br>Cargando la lista…</div>';
+      return;
+    }
+    if (estadoLista === "error") {
+      estado.textContent = "";
+      resultados.innerHTML = `
+        <div class="caja-suave vacio error">
+          <h3>No pudimos cargar la lista</h3>
+          <ul><li>Revise que su celular tenga internet o datos.</li></ul>
+          <button class="boton-pri" id="btnReintentar">Intentar de nuevo</button>
+        </div>`;
+      $("btnReintentar").onclick = () => { estadoLista = "cargando"; buscar(); cargarLista(); };
+      return;
+    }
+
+    const palabras = fonetica(texto).split(" ").filter(Boolean);
+    const letras = palabras.join("").length;
+
+    if (letras === 0) {
+      estado.textContent = "";
+      resultados.innerHTML = `
+        <div class="caja-suave consejos">
+          <h3>Consejos para buscar</h3>
+          <ul>
+            <li>Escriba <b>solo el apellido</b>; después elija a la persona.</li>
+            <li>No se preocupe por los <b>acentos</b> ni por pequeños errores.</li>
+            <li>Toque el nombre para ver la <b>sección, fila y columna</b> en el mapa.</li>
+          </ul>
+        </div>`;
+      return;
+    }
+    if (letras < 2) {
+      estado.textContent = "Siga escribiendo…";
+      resultados.innerHTML = "";
+      return;
+    }
+
+    const encontrados = [];
+    for (const item of indice) {
+      const r = puntuar(item.palabras, palabras);
+      if (r) encontrados.push({ ...r, p: item.p });
+    }
+    const exactos = encontrados.filter(e => !e.aproximado);
+    const lista = (exactos.length ? exactos : encontrados)
+      .sort((a, b) => b.total - a.total || a.p.nombre.localeCompare(b.p.nombre, "es"));
+
+    if (lista.length === 0) {
+      estado.textContent = "";
+      resultados.innerHTML = `
+        <div class="caja-suave vacio">
+          <h3>No encontramos a nadie con «${escapar(texto.trim())}»</h3>
+          <ul>
+            <li>Revise que el nombre esté bien escrito.</li>
+            <li>Pruebe escribiendo <b>solo el apellido</b>.</li>
+            <li>Si aun así no aparece, pregunte en la oficina parroquial.</li>
+          </ul>
+          <button class="boton-pri" id="btnOtraVez">Borrar y empezar de nuevo</button>
+        </div>`;
+      $("btnOtraVez").onclick = limpiarTodo;
+      return;
+    }
+
+    const n = lista.length;
+    if (!exactos.length) {
+      estado.innerHTML = "No encontramos ese nombre exacto. <b>¿Es alguna de estas personas?</b>";
+    } else if (n > MAX_RESULTADOS) {
+      estado.innerHTML = `Hay <b>${n} personas</b>. Escriba más letras para encontrarla más rápido.`;
+    } else {
+      estado.innerHTML = `<b>${n} ${n === 1 ? "persona encontrada" : "personas encontradas"}</b>. Toque el nombre para ver dónde se encuentra.`;
+    }
+
+    resultados.innerHTML = "";
+    lista.slice(0, MAX_RESULTADOS).forEach(({ p }) => {
+      const t = document.createElement("button");
+      t.className = "tarjeta";
+      t.innerHTML = `<div class="info"><div class="nom"></div><div class="fec"></div><div class="ubi"></div></div><div class="ir" aria-hidden="true">›</div>`;
+      t.querySelector(".nom").textContent = nombreBonito(p.nombre);
+      t.querySelector(".fec").textContent = p.fallecimiento ? "† " + formatearFecha(p.fallecimiento) : "";
+      t.querySelector(".ubi").textContent = [
+        nombreSeccion(p.seccion),
+        p.fila ? "Fila " + p.fila : "",
+        p.columna ? "Columna " + p.columna : ""
+      ].filter(Boolean).join(" · ");
+      t.onclick = () => { campo.blur(); mostrarDetalle(p); };
+      resultados.appendChild(t);
+    });
+  }
+
+  function limpiarTodo() {
+    campo.value = "";
+    buscar();
+    window.scrollTo(0, 0);
+    campo.focus();
+  }
+  $("btnLimpiar").onclick = limpiarTodo;
+  campo.addEventListener("input", buscar);
+  // La tecla "Buscar" del teclado del celular solo esconde el teclado para ver los resultados
+  $("formBuscar").addEventListener("submit", e => { e.preventDefault(); campo.blur(); });
+
+  // =========================================================
+  //  PANTALLA DE UBICACIÓN
+  // =========================================================
+  function mostrarDetalle(p, agregarAlHistorial = true) {
+    personaActual = p;
+    const sec = seccionEnMapa(p.seccion);
+    const nomSec = sec ? sec.nombre : nombreBonito(p.seccion);
+
+    $("dNombre").textContent = nombreBonito(p.nombre);
+    $("dFecha").textContent = p.fallecimiento ? "† " + formatearFecha(p.fallecimiento) : "";
+
+    let html = "";
+    if (p.seccion) html += `<div class="dato seccion"><small>Sección</small><b>${escapar(nomSec)}</b>${sec ? `<div class="extra">Número ${sec.num}</div>` : ""}</div>`;
+    if (p.fila)    html += `<div class="dato"><small>Fila</small><b>${escapar(p.fila)}</b></div>`;
+    if (p.columna) html += `<div class="dato"><small>Columna</small><b>${escapar(p.columna)}</b></div>`;
+    $("dDatos").innerHTML = html;
+
+    let indicacion = `Diríjase a la sección <b>${escapar(nomSec)}</b>`;
+    if (sec) indicacion += ` (número ${sec.num}), marcada en rojo en el mapa`;
+    indicacion += ".";
+    if (p.fila && p.columna) indicacion += ` Ahí busque la <b>fila ${escapar(p.fila)}</b> y la <b>columna ${escapar(p.columna)}</b>.`;
+    else if (p.fila) indicacion += ` Ahí busque la <b>fila ${escapar(p.fila)}</b>.`;
+    $("dIndicacion").innerHTML = indicacion;
+
+    document.querySelectorAll("#gSecciones .sec").forEach(g =>
+      g.classList.toggle("activa", !!sec && g.dataset.num === sec.num));
+    $("dLeyenda").innerHTML = sec ? `Se encuentra en la <span class="rojo">Sección ${sec.num} · ${escapar(sec.nombre)}</span>` : "";
+    $("dMapa").hidden = !sec;
+    $("avisoCompartir").textContent = "";
+
+    if (agregarAlHistorial) history.pushState({ nombre: p.nombre }, "", "?q=" + encodeURIComponent(p.nombre));
+    mostrarVista("vDetalle");
+  }
+
+  // =========================================================
+  //  COMPARTIR (WhatsApp, mensaje, etc.)
+  // =========================================================
+  $("btnCompartir").onclick = async () => {
+    const p = personaActual;
+    if (!p) return;
+    const sec = seccionEnMapa(p.seccion);
+    const partes = [];
+    if (p.seccion) partes.push("Sección " + (sec ? `${sec.nombre} (${sec.num})` : nombreBonito(p.seccion)));
+    if (p.fila) partes.push("fila " + p.fila);
+    if (p.columna) partes.push("columna " + p.columna);
+    const texto = `${nombreBonito(p.nombre)}\n${partes.join(", ")}\nNichos · Parroquia San Juan Capistrano`;
+    const url = location.origin + location.pathname + "?q=" + encodeURIComponent(p.nombre);
+
+    if (navigator.share) {
+      try { await navigator.share({ title: "Ubicación del nicho", text: texto, url }); } catch { /* la persona canceló */ }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(texto + "\n" + url);
+      $("avisoCompartir").textContent = "✔ Copiado. Puede pegarlo en WhatsApp o en un mensaje.";
+    } catch {
+      $("avisoCompartir").textContent = "No se pudo copiar. Puede tomar una captura de pantalla.";
+    }
+  };
+
+  // =========================================================
+  //  MÚSICA DE FONDO (solo si la persona la pide: es su celular)
+  // =========================================================
+  const musica = $("musica"), btnMusica = $("btnMusica");
+  const VOLUMEN_MUSICA = 0.35;
+  let fundido = null;
+
+  function fundirVolumen(destino, ms, alTerminar) {
+    clearInterval(fundido);
+    const pasos = 30, inicio = musica.volume, salto = (destino - inicio) / pasos;
+    let n = 0;
+    fundido = setInterval(() => {
+      n++;
+      musica.volume = Math.min(1, Math.max(0, inicio + salto * n));
+      if (n >= pasos) { clearInterval(fundido); if (alTerminar) alTerminar(); }
+    }, ms / pasos);
+  }
+  function pintarBotonMusica() {
+    const sonando = !musica.paused;
+    btnMusica.textContent = sonando ? "⏸ Pausar" : "🎵 Música";
+    btnMusica.classList.toggle("sonando", sonando);
+    btnMusica.setAttribute("aria-label", sonando ? "Pausar la música" : "Escuchar música de fondo");
+  }
+  btnMusica.onclick = () => {
+    if (musica.paused) {
+      musica.volume = 0;
+      musica.play().then(() => fundirVolumen(VOLUMEN_MUSICA, 2000)).catch(() => {});
+    } else {
+      fundirVolumen(0, 500, () => { musica.pause(); });
+    }
+  };
+  musica.addEventListener("play", pintarBotonMusica);
+  musica.addEventListener("pause", pintarBotonMusica);
+  // Si no está el archivo musica.mp3, se esconde el botón
+  musica.addEventListener("error", () => { btnMusica.hidden = true; });
+  fetch("musica.mp3", { method: "HEAD" }).then(r => { if (!r.ok) btnMusica.hidden = true; }).catch(() => {});
+  // Si la persona cambia de aplicación o apaga la pantalla, la música se detiene
+  document.addEventListener("visibilitychange", () => { if (document.hidden && !musica.paused) musica.pause(); });
+
+  // =========================================================
+  //  ARRANQUE
+  // =========================================================
+  buscar();
+  abrirDesdeEnlace();   // si ya había copia guardada, el enlace compartido abre al instante
+  cargarLista();
+</script>
+</body>
+</html>
